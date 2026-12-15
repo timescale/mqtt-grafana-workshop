@@ -25,6 +25,7 @@ def main():
     mqtt_reader = MQTTReader(
         config['mqtt']['host'],
         config['mqtt']['port'],
+        config['mqtt']['subscribe_topic'],
         db_manager
     )
 

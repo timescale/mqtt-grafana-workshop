@@ -10,9 +10,9 @@ def load_config():
 
     return {
         'mqtt': {
-            'host': os.getenv('MQTT_HOST', '54.160.239.103'),
+            'host': os.getenv('MQTT_HOST', '52.202.145.88'),
             'port': int(os.getenv('MQTT_PORT', '1883')),
-            'subscribe_topic': 'UNS/manufacturing/#'
+            'subscribe_topic': 'UNS/#'
         },
         'database': {
             'host': os.getenv('PGHOST', 'localhost'),

@@ -8,9 +8,10 @@ logger = logging.getLogger(__name__)
 
 
 class MQTTReader:
-    def __init__(self, broker_host, broker_port, db_manager):
+    def __init__(self, broker_host, broker_port, topic, db_manager):
         self.broker_host = broker_host
         self.broker_port = broker_port
+        self.topic = topic
         self.db_manager = db_manager
         self.client = mqtt.Client()
         self.running = True
@@ -21,24 +22,19 @@ class MQTTReader:
 
     def _on_connect(self, client, userdata, flags, rc):
         if rc == 0:
-            logger.info("Connected to MQTT broker")
-            client.subscribe("UNS/manufacturing/#")
+            logger.info(f"Connected to MQTT broker, subscribing to {self.topic}")
+            client.subscribe(self.topic)
         else:
             logger.error(f"Failed to connect, return code {rc}")
 
     def _on_message(self, client, userdata, msg):
         try:
-            topic_parts = msg.topic.split('/')
-            if len(topic_parts) < 6:
-                logger.warning(f"Invalid topic format: {msg.topic}")
-                return
-
-            tag_name = topic_parts[-1]
-            plant = topic_parts[2] if len(topic_parts) > 2 else "unknown"
-            area = topic_parts[3] if len(topic_parts) > 3 else "unknown"
-            machine = topic_parts[4] if len(topic_parts) > 4 else "unknown"
-
-            tag_id = f"{plant}/{area}/{machine}/{tag_name}"
+            # The topic is the tag's place in the Unified Namespace, e.g.
+            # UNS/My Solar Company/site/area/cell/Inverter_001/ac_power_kw.
+            # Tags sit at different depths, so keep the whole path (minus the
+            # UNS/ prefix) as the tag_id, and the last level as the tag name.
+            tag_id = msg.topic.removeprefix("UNS/")
+            tag_name = tag_id.rsplit('/', 1)[-1]
 
             payload = json.loads(msg.payload.decode('utf-8'))
 

@@ -1,1 +1,1 @@
-"""MQTT to TimescaleDB writer for manufacturing sensor data."""
+"""MQTT to TimescaleDB writer for live industrial sensor data."""
